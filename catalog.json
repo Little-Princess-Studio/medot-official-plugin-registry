@@ -72,6 +72,24 @@
       ]
     },
     {
+      "pluginId": "generation-nano-banana",
+      "name": "Google Nano Banana",
+      "description": "Google Gemini Nano Banana image generation models and adapters for Medot.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-nano-banana-v0.1.0/generation-nano-banana-0.1.0-any.medot-template",
+          "size": 3228,
+          "sha256": "d499396e167f5be1ca4bfd4193eb63cb951bd36c55ed3ce28b70a28e2ac99934"
+        }
+      ]
+    },
+    {
       "pluginId": "generation-qwen",
       "name": "Qwen Image",
       "description": "Qwen image generation models and paired reference capabilities.",
