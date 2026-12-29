@@ -57,7 +57,7 @@
       "pluginId": "generation-h3",
       "name": "H3 Walking Video",
       "description": "Local H3 walking video models and precision controls. Official cloud API is not integrated.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sdkVersion": 1,
       "dependencies": [
         "generation-backend"
@@ -65,9 +65,9 @@
       "artifacts": [
         {
           "target": "any",
-          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/v0.1.0/generation-h3-0.1.0-any.medot-template",
-          "size": 10894,
-          "sha256": "89641c3fff40ca8728c75fba354a186725d963b7bebb46eb078c083646e32436"
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-h3-v0.1.1/generation-h3-0.1.1-any.medot-template",
+          "size": 22490,
+          "sha256": "62862f3e9f255db4cfcdcca5215c598717a4af103bd41060a548222a4af366e2"
         }
       ]
     },
