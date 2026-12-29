@@ -145,15 +145,15 @@
       "pluginId": "official-rpg",
       "name": "RPG Project",
       "description": "RPG project template, event actions and runtime serialization.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sdkVersion": 1,
       "dependencies": [],
       "artifacts": [
         {
           "target": "any",
-          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/v0.1.0/official-rpg-0.1.0-any.medot-template",
-          "size": 66090,
-          "sha256": "d42c7cf5ff7bfa220208a909e0ed8bd397c009de3ed1cd69a820a75f5d693b39"
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/official-rpg-v0.1.1/official-rpg-0.1.1-any.medot-template",
+          "size": 131547,
+          "sha256": "7db9bfeafdb90f8281fe067a8eb555b8ee7b6f9d5d82614aef567fea04b377be"
         }
       ]
     },
