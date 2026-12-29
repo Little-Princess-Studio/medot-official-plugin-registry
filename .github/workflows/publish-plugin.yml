@@ -123,6 +123,15 @@ jobs:
           PLUGIN_NAME: ${{ inputs.plugin_name }}
           PLUGIN_DESC: ${{ inputs.plugin_description }}
 
+      - name: Stage shared source libraries beside plugin
+        run: |
+          if [ -d registry-tools/tools/shared-packages ]; then
+            for dir in registry-tools/tools/shared-packages/*; do
+              [ -d "$dir" ] || continue
+              cp -R "$dir" "./$(basename "$dir")"
+            done
+          fi
+
       - name: Build .medot-template artifact
         shell: bash
         run: |

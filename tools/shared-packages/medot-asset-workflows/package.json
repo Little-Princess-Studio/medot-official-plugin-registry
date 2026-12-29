@@ -1,0 +1,11 @@
+{
+  "name": "@medot/asset-workflows",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./tilemap": "./frontend/tilemapWorkflow.ts",
+    "./desert-town": "./frontend/desertTownWorkflow.ts",
+    "./scene-layering": "./frontend/sceneLayeringWorkflow.ts",
+    "./fast-walking": "./frontend/fastWalkingWorkflow.ts"
+  }
+}
