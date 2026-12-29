@@ -1,0 +1,99 @@
+name: Update Official Catalog
+
+on:
+  repository_dispatch:
+    types: [publish-plugin-catalog]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag in this repo hosting the .medot-template asset (e.g. generation-gpt-image-v0.1.0)'
+        required: true
+        type: string
+      asset_name:
+        description: 'Asset filename on that release (e.g. generation-gpt-image-0.1.0-any.medot-template)'
+        required: true
+        type: string
+      name:
+        description: 'Human-readable plugin display name'
+        required: true
+        type: string
+      description:
+        description: 'Human-readable plugin description'
+        required: true
+        type: string
+
+concurrency:
+  group: official-catalog-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout registry main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Resolve inputs
+        id: in
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            TAG="${{ github.event.client_payload.tag }}"
+            ASSET="${{ github.event.client_payload.assetName }}"
+            NAME="${{ github.event.client_payload.name }}"
+            DESC="${{ github.event.client_payload.description }}"
+          else
+            TAG="${{ inputs.tag }}"
+            ASSET="${{ inputs.asset_name }}"
+            NAME="${{ inputs.name }}"
+            DESC="${{ inputs.description }}"
+          fi
+          {
+            echo "tag=$TAG"
+            echo "asset_name=$ASSET"
+            echo "name=$NAME"
+            echo "description=$DESC"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download release artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .tmp-release
+          gh release download "${{ steps.in.outputs.tag }}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${{ steps.in.outputs.asset_name }}" \
+            --dir .tmp-release
+
+      - name: Merge and validate catalog.json
+        run: |
+          node tools/catalog.mjs \
+            --catalog catalog.json \
+            --tag "${{ steps.in.outputs.tag }}" \
+            --name "${{ steps.in.outputs.name }}" \
+            --description "${{ steps.in.outputs.description }}" \
+            ".tmp-release/${{ steps.in.outputs.asset_name }}"
+
+      - name: Commit and push updated catalog.json
+        run: |
+          rm -rf .tmp-release
+          if git diff --quiet catalog.json; then
+            echo "catalog.json is already up to date."
+            exit 0
+          fi
+          git config user.name "medot-release-bot"
+          git config user.email "medot-release-bot@users.noreply.github.com"
+          git add catalog.json
+          git commit -m "chore(catalog): publish ${{ steps.in.outputs.tag }}"
+          git pull --rebase origin main
+          git push origin main

@@ -1,0 +1,178 @@
+name: Publish Official Medot Plugin
+
+on:
+  workflow_call:
+    inputs:
+      plugin_name:
+        description: 'Human-readable plugin display name for catalog.json (defaults to package.json name)'
+        required: false
+        type: string
+        default: ''
+      plugin_description:
+        description: 'Human-readable plugin description for catalog.json (defaults to package.json description)'
+        required: false
+        type: string
+        default: ''
+      target:
+        description: 'Artifact target: any, windows-x86_64, windows-aarch64, macos-x86_64, macos-aarch64, linux-x86_64, linux-aarch64'
+        required: false
+        type: string
+        default: 'any'
+      source_dir:
+        description: 'Plugin source directory relative to repo root'
+        required: false
+        type: string
+        default: '.'
+      backend_dir:
+        description: 'Optional directory containing prebuilt backend executable and native libraries (for native plugins)'
+        required: false
+        type: string
+        default: ''
+      runs_on:
+        description: 'Runner label (e.g. ubuntu-latest or self-hosted)'
+        required: false
+        type: string
+        default: 'ubuntu-latest'
+      registry_ref:
+        description: 'Branch or tag of medot-official-plugin-registry tooling to use'
+        required: false
+        type: string
+        default: 'main'
+    secrets:
+      REGISTRY_PUBLISH_TOKEN:
+        description: 'GitHub PAT / App token with Contents:write on Little-Princess-Studio/medot-official-plugin-registry'
+        required: true
+
+jobs:
+  pack-and-publish:
+    runs-on: ${{ inputs.runs_on }}
+    steps:
+      - name: Checkout plugin repository
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Checkout registry tooling
+        uses: actions/checkout@v4
+        with:
+          repository: Little-Princess-Studio/medot-official-plugin-registry
+          ref: ${{ inputs.registry_ref }}
+          path: registry-tools
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: registry-tools/tools/package.json
+
+      - name: Install registry build tooling
+        working-directory: registry-tools/tools
+        run: npm install --no-audit --no-fund
+
+      - name: Install plugin dependencies (if package-lock or dependencies present)
+        working-directory: plugin/${{ inputs.source_dir }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          elif node -e "const p=require('./package.json'); process.exit(p.dependencies && Object.keys(p.dependencies).length ? 0 : 1)"; then
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Resolve plugin metadata and release tag
+        id: meta
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const src = path.resolve("plugin", process.env.SRC_DIR || ".");
+            const desc = JSON.parse(fs.readFileSync(path.join(src, "medot-template.json"), "utf8"));
+            const pkg = JSON.parse(fs.readFileSync(path.join(src, "package.json"), "utf8"));
+            const pluginId = desc.pluginId;
+            const version = pkg.version;
+            if (!pluginId || !version) {
+              throw new Error("medot-template.json pluginId and package.json version are required");
+            }
+            const target = process.env.TARGET || "any";
+            const tag = `${pluginId}-v${version}`;
+            const assetName = `${pluginId}-${version}-${target}.medot-template`;
+            const displayName = (process.env.PLUGIN_NAME || pkg.displayName || pkg.name || pluginId).trim();
+            const displayDesc = (process.env.PLUGIN_DESC || pkg.description || `Official Medot plugin ${pluginId}`).trim();
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, `plugin_id=${pluginId}\n`);
+            fs.appendFileSync(out, `version=${version}\n`);
+            fs.appendFileSync(out, `target=${target}\n`);
+            fs.appendFileSync(out, `tag=${tag}\n`);
+            fs.appendFileSync(out, `asset_name=${assetName}\n`);
+            fs.appendFileSync(out, `display_name=${displayName.replace(/\r?\n/g, " ")}\n`);
+            fs.appendFileSync(out, `display_desc=${displayDesc.replace(/\r?\n/g, " ")}\n`);
+          '
+        env:
+          SRC_DIR: ${{ inputs.source_dir }}
+          TARGET: ${{ inputs.target }}
+          PLUGIN_NAME: ${{ inputs.plugin_name }}
+          PLUGIN_DESC: ${{ inputs.plugin_description }}
+
+      - name: Build .medot-template artifact
+        shell: bash
+        run: |
+          mkdir -p dist
+          ARGS=("plugin/${{ inputs.source_dir }}" "dist/${{ steps.meta.outputs.asset_name }}")
+          if [ -n "${{ inputs.backend_dir }}" ]; then
+            ARGS+=("--backend-dir" "plugin/${{ inputs.backend_dir }}")
+          fi
+          node --experimental-strip-types registry-tools/tools/build/packageTemplate.ts "${ARGS[@]}"
+          ls -lh "dist/${{ steps.meta.outputs.asset_name }}"
+
+      - name: Upload artifact to medot-official-plugin-registry Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+          REG_REPO: Little-Princess-Studio/medot-official-plugin-registry
+          TAG: ${{ steps.meta.outputs.tag }}
+          ASSET: dist/${{ steps.meta.outputs.asset_name }}
+          PLUGIN_ID: ${{ steps.meta.outputs.plugin_id }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if ! gh release view "$TAG" --repo "$REG_REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" "$ASSET" \
+              --repo "$REG_REPO" \
+              --title "$PLUGIN_ID v$VERSION" \
+              --notes "Automated release of \`$PLUGIN_ID@$VERSION\` from \`${{ github.repository }}\` (\`${{ github.sha }}\`)."
+          else
+            gh release upload "$TAG" "$ASSET" --repo "$REG_REPO" --clobber
+          fi
+
+      - name: Dispatch serialized catalog.json update on registry
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REGISTRY_PUBLISH_TOKEN }}
+          REG_REPO: Little-Princess-Studio/medot-official-plugin-registry
+          PLUGIN_ID: ${{ steps.meta.outputs.plugin_id }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ASSET_NAME: ${{ steps.meta.outputs.asset_name }}
+          DISPLAY_NAME: ${{ steps.meta.outputs.display_name }}
+          DISPLAY_DESC: ${{ steps.meta.outputs.display_desc }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          PAYLOAD=$(node -e '
+            console.log(JSON.stringify({
+              event_type: "publish-plugin-catalog",
+              client_payload: {
+                pluginId: process.env.PLUGIN_ID,
+                version: process.env.VERSION,
+                tag: process.env.TAG,
+                assetName: process.env.ASSET_NAME,
+                name: process.env.DISPLAY_NAME,
+                description: process.env.DISPLAY_DESC,
+                sourceRepo: process.env.SOURCE_REPO,
+                sourceSha: process.env.SOURCE_SHA
+              }
+            }));
+          ')
+          gh api "repos/$REG_REPO/dispatches" \
+            --method POST \
+            --input - <<< "$PAYLOAD"
