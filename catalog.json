@@ -129,15 +129,15 @@
       "pluginId": "official-gal",
       "name": "GAL Project",
       "description": "Visual novel authoring template with character, scene and dialogue databases.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sdkVersion": 1,
       "dependencies": [],
       "artifacts": [
         {
           "target": "any",
-          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/v0.1.0/official-gal-0.1.0-any.medot-template",
-          "size": 6601,
-          "sha256": "cc267303d50e5ac99f7ec7805f07a6dbfbdf5ac91ee96df602ff732f976d405f"
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/official-gal-v0.1.1/official-gal-0.1.1-any.medot-template",
+          "size": 57023,
+          "sha256": "4bc913c9320e7d1b5cda771ff3e02b5ddc7a745efa3ce63b735c6c565c5d63aa"
         }
       ]
     },
