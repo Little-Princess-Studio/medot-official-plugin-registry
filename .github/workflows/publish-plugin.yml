@@ -70,13 +70,22 @@ jobs:
         working-directory: registry-tools/tools
         run: npm install --no-audit --no-fund
 
-      - name: Install plugin dependencies (if package-lock or dependencies present)
+      - name: Install plugin dependencies (if external npm dependencies present)
         working-directory: plugin/${{ inputs.source_dir }}
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          elif node -e "const p=require('./package.json'); process.exit(p.dependencies && Object.keys(p.dependencies).length ? 0 : 1)"; then
-            npm install --no-audit --no-fund
+            npm ci --no-audit --no-fund --legacy-peer-deps
+          else
+            EXT_DEPS=$(node -e '
+              const p = require("./package.json");
+              const deps = Object.entries(p.dependencies || {})
+                .filter(([k, v]) => !k.startsWith("@medot/") && !String(v).startsWith("file:"))
+                .map(([k, v]) => `${k}@${v}`);
+              console.log(deps.join(" "));
+            ')
+            if [ -n "$EXT_DEPS" ]; then
+              npm install --no-save --no-audit --no-fund --legacy-peer-deps $EXT_DEPS
+            fi
           fi
 
       - name: Resolve plugin metadata and release tag
