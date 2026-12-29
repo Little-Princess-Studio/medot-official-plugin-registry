@@ -72,6 +72,24 @@
       ]
     },
     {
+      "pluginId": "generation-h3-image",
+      "name": "H3 Image",
+      "description": "H3 image generation models and pixel reference capabilities for Medot.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-h3-image-v0.1.0/generation-h3-image-0.1.0-any.medot-template",
+          "size": 4053,
+          "sha256": "b2807f34b5a905e38982fc297c214fb7922fe029bbb5b96dcea61596fbad2e14"
+        }
+      ]
+    },
+    {
       "pluginId": "generation-nano-banana",
       "name": "Google Nano Banana",
       "description": "Google Gemini Nano Banana image generation models and adapters for Medot.",
