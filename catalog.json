@@ -36,6 +36,24 @@
       ]
     },
     {
+      "pluginId": "generation-gpt-image",
+      "name": "OpenAI GPT-Image",
+      "description": "OpenAI GPT-Image generation models and adapters for Medot.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-gpt-image-v0.1.0/generation-gpt-image-0.1.0-any.medot-template",
+          "size": 3286,
+          "sha256": "ba5e208f92369bbf435e9b17e6b1a36748bba57e3961bc769ffb676bdab384dd"
+        }
+      ]
+    },
+    {
       "pluginId": "generation-h3",
       "name": "H3 Walking Video",
       "description": "Local H3 walking video models and precision controls. Official cloud API is not integrated.",
