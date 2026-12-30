@@ -206,6 +206,24 @@
           "sha256": "329736ac4f474f71c725e7798a9844c3581bde7f7bfd7f935909ec03c1def212"
         }
       ]
+    },
+    {
+      "pluginId": "rpg-official-godot-target-data",
+      "name": "RPG Godot 4 Project Data",
+      "description": "Godot 4 project data provider for the official RPG template.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "official-rpg"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/rpg-official-godot-target-data-v0.1.0/rpg-official-godot-target-data-0.1.0-any.medot-template",
+          "size": 11301,
+          "sha256": "d17c74f718d03844e37e72055adbf3108b1a7ae35d78cef5fbc702be70b0ef24"
+        }
+      ]
     }
   ]
 }
