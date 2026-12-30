@@ -126,6 +126,24 @@
       ]
     },
     {
+      "pluginId": "generation-stable-audio",
+      "name": "Stable Audio Open",
+      "description": "Local ComfyUI Stable Audio Open 1.0 sound effects (SE) & background ambience (BGS) generation.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-stable-audio-v0.1.0/generation-stable-audio-0.1.0-any.medot-template",
+          "size": 2833,
+          "sha256": "71293dcaa2614223e036248f7bbacb754d36da3aba2872b0ac0fb16b81333bed"
+        }
+      ]
+    },
+    {
       "pluginId": "medot-plugin-map-editor",
       "name": "Map Editor",
       "description": "Official tile map, layer, and event placement workspace for Medot projects.",
