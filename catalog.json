@@ -144,6 +144,24 @@
       ]
     },
     {
+      "pluginId": "generation-yue2",
+      "name": "YuE2",
+      "description": "Local ComfyUI YuE2 music generation (full BGM and theme songs with optional ABC score guidance).",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-yue2-v0.1.0/generation-yue2-0.1.0-any.medot-template",
+          "size": 2661,
+          "sha256": "2849d6e77d864b8c92b86e3f29bbdfd96cb567fec34ce2454714091484294f91"
+        }
+      ]
+    },
+    {
       "pluginId": "medot-plugin-map-editor",
       "name": "Map Editor",
       "description": "Official tile map, layer, and event placement workspace for Medot projects.",
