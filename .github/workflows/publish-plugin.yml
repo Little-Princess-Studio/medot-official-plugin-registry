@@ -28,6 +28,11 @@ on:
         required: false
         type: string
         default: ''
+      sibling_repos:
+        description: 'Optional comma-separated public GitHub repos (owner/repo) to clone beside plugin/ for @medot/* source imports'
+        required: false
+        type: string
+        default: ''
       runs_on:
         description: 'Runner label (e.g. ubuntu-latest or self-hosted)'
         required: false
@@ -124,11 +129,22 @@ jobs:
           PLUGIN_DESC: ${{ inputs.plugin_description }}
 
       - name: Stage shared source libraries beside plugin
+        env:
+          SIBLING_REPOS: ${{ inputs.sibling_repos }}
         run: |
           if [ -d registry-tools/tools/shared-packages ]; then
             for dir in registry-tools/tools/shared-packages/*; do
               [ -d "$dir" ] || continue
               cp -R "$dir" "./$(basename "$dir")"
+            done
+          fi
+          if [ -n "$SIBLING_REPOS" ]; then
+            IFS=',' read -ra REPOS <<< "$SIBLING_REPOS"
+            for repo in "${REPOS[@]}"; do
+              repo="$(echo "$repo" | xargs)"
+              [ -z "$repo" ] && continue
+              name="${repo##*/}"
+              git clone --depth 1 "https://github.com/${repo}.git" "./${name}"
             done
           fi
 
