@@ -2,6 +2,24 @@
   "schemaVersion": 1,
   "plugins": [
     {
+      "pluginId": "generation-ace-step",
+      "name": "ACE-Step 1.5",
+      "description": "Local ComfyUI ACE-Step 1.5 fast BGM & ME music generation.",
+      "version": "0.1.0",
+      "sdkVersion": 1,
+      "dependencies": [
+        "generation-backend"
+      ],
+      "artifacts": [
+        {
+          "target": "any",
+          "url": "https://github.com/Little-Princess-Studio/medot-official-plugin-registry/releases/download/generation-ace-step-v0.1.0/generation-ace-step-0.1.0-any.medot-template",
+          "size": 2701,
+          "sha256": "064729680557e6bf56a4404bf62deddfb4c4ffcf2c7b3ddcaac55245cf6fd21c"
+        }
+      ]
+    },
+    {
       "pluginId": "generation-backend",
       "name": "Generation Backend",
       "description": "Shared execution backend for official image and walking video model plugins.",
